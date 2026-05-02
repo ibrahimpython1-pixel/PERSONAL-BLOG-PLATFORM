@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ blog.title }}{% endblock %}
+
+{% block content %}
+<!-- Article Page -->
+<div class="article-container">
+    <!-- Article Header -->
+    <div class="article-header">
+        <div class="article-category">
+            <span>Blog Post</span>
+        </div>
+        <h1 class="article-title">{{ blog.title }}</h1>
+        
+        <div class="article-meta">
+            <div class="author-info">
+                <div class="author-avatar">
+                    {{ blog.author.username[0] | upper }}
+                </div>
+                <div class="author-details">
+                    <span class="author-name">{{ blog.author.username }}</span>
+                    <span class="article-dates">
+                        <i class="far fa-calendar"></i> Published: {{ blog.created_at.strftime('%B %d, %Y') }}
+                        {% if blog.updated_at and blog.updated_at != blog.created_at %}
+                            <span class="updated-date">
+                                <i class="fas fa-edit"></i> Updated: {{ blog.updated_at.strftime('%B %d, %Y') }}
+                            </span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="article-stats">
+                <span class="read-time">
+                    <i class="far fa-clock"></i> 
+                    {% set words = blog.content.split() | length %}
+                    {% set reading_time = (words / 200) | round(0, 'ceil') %}
+                    {% if reading_time < 1 %}1{% else %}{{ reading_time }}{% endif %} min read
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article Content -->
+    <div class="article-content-wrapper">
+        <div class="article-content">
+            {% for paragraph in blog.content.split('\n') %}
+                {% if paragraph.strip() %}
+                    {% if paragraph.startswith('# ') %}
+                        <h2>{{ paragraph[2:] }}</h2>
+                    {% elif paragraph.startswith('## ') %}
+                        <h3>{{ paragraph[3:] }}</h3>
+                    {% elif paragraph.startswith('### ') %}
+                        <h4>{{ paragraph[4:] }}</h4>
+                    {% else %}
+                        <p>{{ paragraph }}</p>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Article Sidebar -->
+        <div class="article-sidebar">
+            <!-- Author Card -->
+            <div class="sidebar-card author-card">
+                <div class="author-card-header">
+                    <div class="author-avatar-large">
+                        {{ blog.author.username[0] | upper }}
+                    </div>
+                    <h4>{{ blog.author.username }}</h4>
+                </div>
+                <p class="author-bio">Writer & Blogger at MyBlogs</p>
+                <div class="author-stats">
+                    <div class="stat">
+                        <span class="stat-count">{{ blog.author.blogs | length }}</span>
+                        <span class="stat-text">Posts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Info -->
+            <div class="sidebar-card">
+                <h4>Article Info</h4>
+                <ul class="info-list">
+                    <li>
+                        <i class="far fa-calendar-check"></i>
+                        <span>Published: {{ blog.created_at.strftime('%b %d, %Y') }}</span>
+                    </li>
+                    {% if blog.updated_at and blog.updated_at != blog.created_at %}
+                    <li>
+                        <i class="fas fa-sync-alt"></i>
+                        <span>Updated: {{ blog.updated_at.strftime('%b %d, %Y') }}</span>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <i class="far fa-user"></i>
+                        <span>By {{ blog.author.username }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Actions (Only for blog owner) -->
+            {% if current_user.is_authenticated and current_user.id == blog.user_id %}
+            <div class="sidebar-card">
+                <h4>Manage Post</h4>
+                <div class="manage-actions">
+                    <a href="{{ url_for('edit_blog', blog_id=blog.id) }}" class="btn btn-edit btn-block">
+                        <i class="fas fa-edit"></i> Edit Post
+                    </a>
+                    <a href="{{ url_for('delete_blog', blog_id=blog.id) }}" class="btn btn-delete btn-block" onclick="return confirm('Are you sure you want to delete this blog?')">
+                        <i class="fas fa-trash"></i> Delete Post
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Back Navigation -->
+    <div class="article-navigation">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+        {% if current_user.is_authenticated and current_user.id == blog.user_id %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

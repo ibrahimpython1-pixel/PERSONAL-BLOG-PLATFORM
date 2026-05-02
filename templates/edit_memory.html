@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Memory{% endblock %}
+
+{% block content %}
+<div class="memory-form-container">
+    <div class="memory-form-header">
+        <h2>✏️ Edit Memory</h2>
+        <p>Update your cherished moment</p>
+    </div>
+    
+    <form method="POST" class="memory-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Memory Title</label>
+                <input type="text" id="title" name="title" value="{{ memory.title }}" required>
+            </div>
+            <div class="form-group">
+                <label for="mood">How do you feel?</label>
+                <select id="mood" name="mood" required>
+                    <option value="happy" {% if memory.mood == 'happy' %}selected{% endif %}>😊 Happy</option>
+                    <option value="nostalgic" {% if memory.mood == 'nostalgic' %}selected{% endif %}>🥹 Nostalgic</option>
+                    <option value="grateful" {% if memory.mood == 'grateful' %}selected{% endif %}>🙏 Grateful</option>
+                    <option value="excited" {% if memory.mood == 'excited' %}selected{% endif %}>🤩 Excited</option>
+                    <option value="peaceful" {% if memory.mood == 'peaceful' %}selected{% endif %}>😌 Peaceful</option>
+                    <option value="thoughtful" {% if memory.mood == 'thoughtful' %}selected{% endif %}>🤔 Thoughtful</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="memory_date">Date of Memory</label>
+            <input type="date" id="memory_date" name="memory_date" value="{{ memory.memory_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="image_url">Photo URL (optional)</label>
+            <input type="url" id="image_url" name="image_url" value="{{ memory.image_url }}" placeholder="https://example.com/photo.jpg">
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Your Memory</label>
+            <textarea id="description" name="description" rows="8" required>{{ memory.description }}</textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-memory">💾 Update Memory</button>
+            <a href="{{ url_for('memories') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

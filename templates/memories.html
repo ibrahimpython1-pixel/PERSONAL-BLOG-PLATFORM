@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Memories{% endblock %}
+
+{% block content %}
+<div class="memories-container">
+    <div class="memories-hero">
+        <div class="memories-hero-content">
+            <div class="memories-hero-text">
+                <h2>💭 Hang onto your memories</h2>
+                <p class="hero-subtitle">Save the moments that matter. MyBlogs lets you safely store thousands of posts, photos, and more with ease.</p>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('add_memory') }}" class="btn btn-memory">✨ Save a Memory</a>
+                {% else %}
+                    <a href="{{ url_for('signup') }}" class="btn btn-memory">Start Saving Memories</a>
+                {% endif %}
+            </div>
+            <div class="memories-hero-image">
+                <div class="floating-photos">
+                    <div class="photo photo-1">📸</div>
+                    <div class="photo photo-2">🌟</div>
+                    <div class="photo photo-3">💝</div>
+                    <div class="photo photo-4">🎉</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="memory-stats">
+        <div class="stat-card">
+            <span class="stat-number">{{ memories|length }}</span>
+            <span class="stat-label">Memories Saved</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">🔒</span>
+            <span class="stat-label">Securely Stored</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">∞</span>
+            <span class="stat-label">Unlimited Space</span>
+        </div>
+    </div>
+
+    <div class="memories-section">
+        <h3>📚 Memory Collection</h3>
+        {% if memories %}
+            <div class="memories-grid">
+                {% for memory in memories %}
+                    <div class="memory-card">
+                        <div class="memory-card-header">
+                            <span class="mood-icon">
+                                {% if memory.mood == 'happy' %}😊
+                                {% elif memory.mood == 'nostalgic' %}🥹
+                                {% elif memory.mood == 'grateful' %}🙏
+                                {% elif memory.mood == 'excited' %}🤩
+                                {% elif memory.mood == 'peaceful' %}😌
+                                {% else %}💭{% endif %}
+                            </span>
+                            <span class="memory-date">{{ memory.memory_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        
+                        {% if memory.image_url %}
+                            <div class="memory-image">
+                                <img src="{{ memory.image_url }}" alt="{{ memory.title }}">
+                            </div>
+                        {% endif %}
+                        
+                        <div class="memory-content">
+                            <h4><a href="{{ url_for('view_memory', memory_id=memory.id) }}" class="memory-title-link">{{ memory.title }}</a></h4>
+                            <p>{{ memory.description[:150] }}{% if memory.description|length > 150 %}...{% endif %}</p>
+                        </div>
+                        
+                        <div class="memory-read-more">
+                            <a href="{{ url_for('view_memory', memory_id=memory.id) }}" class="btn-memory-read">
+                                Read Full Memory <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="memory-footer">
+                            <span class="memory-author">By {{ memory.author.username }}</span>
+                            <span class="memory-mood-tag">{{ memory.mood }}</span>
+                        </div>
+                        
+                        {% if current_user.is_authenticated and current_user.id == memory.user_id %}
+                            <div class="memory-actions">
+                                <a href="{{ url_for('edit_memory', memory_id=memory.id) }}" class="btn btn-sm btn-edit">Edit</a>
+                                <a href="{{ url_for('delete_memory', memory_id=memory.id) }}" class="btn btn-sm btn-delete" onclick="return confirm('Delete this memory?')">Delete</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-memories">
+                <div class="empty-state">
+                    <span class="empty-icon">📦</span>
+                    <h4>No memories yet</h4>
+                    <p>Start saving your precious moments today!</p>
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('add_memory') }}" class="btn btn-memory">Create First Memory</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section 1 -->
+<div class="hero-section">
+    <h2>Publish your passions, your way</h2>
+    <p>Create a unique and beautiful blog easily.</p>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('create_blog') }}" class="btn btn-primary">CREATE NEW POST</a>
+    {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary">CREATE YOUR BLOG</a>
+    {% endif %}
+</div>
+
+<!-- Join Millions Section -->
+<div class="join-section">
+    <div class="join-content">
+        <h2>Join millions of others</h2>
+        <p>Whether sharing your expertise, breaking news, or whatever's on your mind, you're in good company on MyBlogs. Sign up to discover why millions of people have published their passions here.</p>
+        {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-large">CREATE YOUR BLOG</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Latest Blog Posts -->
+<div class="blog-grid">
+    <h3>Latest Blog Posts</h3>
+    {% if blogs %}
+        <div class="blogs-container">
+            {% for blog in blogs %}
+                <div class="blog-card">
+                    <h4>{{ blog.title }}</h4>
+                    <p class="blog-meta">By {{ blog.author.username }} | {{ blog.created_at.strftime('%B %d, %Y') }}</p>
+                    <p class="blog-excerpt">{{ blog.content[:200] }}...</p>
+                    <a href="{{ url_for('view_blog', blog_id=blog.id) }}" class="btn btn-read-more">Read More</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="no-blogs">No blog posts yet. Be the first to create one!</p>
+    {% endif %}
+</div>
+{% endblock %}
